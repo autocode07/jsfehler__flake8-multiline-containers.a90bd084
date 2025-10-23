@@ -34,8 +34,8 @@ FUNCTION_STRING = '__func__'
 
 
 class ErrorCodes(enum.Enum):
-    JS101 = "Multi-line container not broken after opening character"
-    JS102 = "Multi-line container does not close on same column as opening"
+    JS101 = 'Multi-line container not broken after opening character'
+    JS102 = 'Multi-line container does not close on same column as opening'
 
 
 def _error(
