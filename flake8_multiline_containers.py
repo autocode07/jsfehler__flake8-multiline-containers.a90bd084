@@ -218,15 +218,8 @@ class MultilineContainers:
 
         return index
 
-    def _check_closing(
-        self,
-        open_character: str,
-        close_character: str,
-        matches: Tuple[int, int, str],
-        line_number: int,
-        line: str,
-        error_code: ErrorCodes,
-    ):
+    def _check_closing(self, open_character: str, close_character: str, matches:
+        Tuple[int, int, str], line_number: int, line: str, error_code: ErrorCodes):
         """Implementation for JS102.
 
         If open_character and close_character are not on the same line,
@@ -241,31 +234,26 @@ class MultilineContainers:
             error_code: The error to report if the validation fails.
 
         """
-        open_times, close_times, parsed_line = matches
-        if parsed_line == ONLY_COMMENTS_STRING:
-            return
-
-        if close_times > 0 and self.inside_conditional_block:
-            close_times -= 1
-            self.inside_conditional_block -= 1
-
-        # When inside a function call,
-        # Then if a closing bracket is found and tuples are closed,
-        # Assume it's the closing bracket for the call.
-        if open_character == '(' and self.function_depth > 0:
-            if close_times >= 1 and len(self.last_starts_at) == 0:
-                close_times -= 1
-                self.function_depth -= 1
-
-        elif close_times > 0 and open_times == 0 and self.last_starts_at:
-            index = self._get_closing_index(line, close_character)
-
-            if index != self.last_starts_at[-1]:
-                e = _error(line_number + 1, index, error_code)
-                self.errors.append(e)
-
-            # Remove the last start location
-            self.last_starts_at.pop()
+        open_count, close_count, matched_line = matches
+    
+        # If we have more closing characters than opening on this line,
+        # it means we're closing a multi-line construct
+        if close_count > open_count:
+            # Find the position of the closing character
+            close_pos = line.find(close_character)
+            if close_pos != -1:
+                # Check if the closing character is at the beginning of the line
+                # (after any whitespace)
+                stripped_line = line.lstrip()
+                if stripped_line.startswith(close_character):
+                    # The closing character should be aligned to column 0 or 
+                    # match the indentation of the opening construct
+                    leading_whitespace = len(line) - len(stripped_line)
+                    if leading_whitespace != 0:
+                        self.error(line_number, leading_whitespace, error_code)
+                else:
+                    # Closing character is not at the start of the line
+                    self.error(line_number, close_pos, error_code)
 
     def check_for_js101(
         self,
