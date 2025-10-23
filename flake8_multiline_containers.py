@@ -177,13 +177,13 @@ class MultilineContainers:
         # Multiline container detected
         if open_times >= 1 and open_times != close_times:
             self.last_starts_at.extend(
-                [get_left_pad(line)] * open_times,
+                open_times * [get_left_pad(line)],
             )
 
             # Multiple opening characters with no closing
             # There can only be one hanging opening
             if (open_times - close_times) > 1:
-                e = _error(line_number + 1, 0, error_code)
+                e = _error(1 + line_number, 0, error_code)
                 self.errors.append(e)
 
             # One opening character, but content after it.
@@ -191,7 +191,7 @@ class MultilineContainers:
                 # Last character on a line is newline (\n). Get second to last.
                 last_index = len(parsed_line) - 2
                 if parsed_line[last_index] != open_character:
-                    e = _error(line_number + 1, last_index, error_code)
+                    e = _error(1 + line_number, last_index, error_code)
                     self.errors.append(e)
 
     def _get_closing_index(self, line: str, close_character: str) -> int:
