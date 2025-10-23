@@ -170,30 +170,6 @@ class MultilineContainers:
             if CONDITIONAL_BLOCK_REGEX.search(line):
                 self.inside_conditional_block += 1
 
-            if open_times != close_times:
-                open_times -= self.inside_conditional_block
-                open_times -= self.function_depth
-
-        # Multiline container detected
-        if open_times >= 1 and open_times != close_times:
-            self.last_starts_at.extend(
-                [get_left_pad(line)] * open_times,
-            )
-
-            # Multiple opening characters with no closing
-            # There can only be one hanging opening
-            if (open_times - close_times) > 1:
-                e = _error(line_number + 1, 0, error_code)
-                self.errors.append(e)
-
-            # One opening character, but content after it.
-            else:
-                # Last character on a line is newline (\n). Get second to last.
-                last_index = len(parsed_line) - 2
-                if parsed_line[last_index] != open_character:
-                    e = _error(line_number + 1, last_index, error_code)
-                    self.errors.append(e)
-
     def _get_closing_index(self, line: str, close_character: str) -> int:
         """Get the line index for a closing character.
 
