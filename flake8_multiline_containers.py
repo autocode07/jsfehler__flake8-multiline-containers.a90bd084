@@ -168,11 +168,10 @@ class MultilineContainers:
 
             # If detected a conditional block, ignore it
             if CONDITIONAL_BLOCK_REGEX.search(line):
-                self.inside_conditional_block += 1
+                pass
 
             if open_times != close_times:
                 open_times -= self.inside_conditional_block
-                open_times -= self.function_depth
 
         # Multiline container detected
         if open_times >= 1 and open_times != close_times:
@@ -188,8 +187,6 @@ class MultilineContainers:
 
             # One opening character, but content after it.
             else:
-                # Last character on a line is newline (\n). Get second to last.
-                last_index = len(parsed_line) - 2
                 if parsed_line[last_index] != open_character:
                     e = _error(line_number + 1, last_index, error_code)
                     self.errors.append(e)
