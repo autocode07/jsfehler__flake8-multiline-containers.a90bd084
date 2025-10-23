@@ -161,10 +161,6 @@ class MultilineContainers:
         # Tuples, functions, and classes all use lunula brackets.
         # Ensure only tuples are caught by JS101.
         if open_character == '(' and open_times != close_times:
-            for _ in re.finditer(FUNCTION_CALL_REGEX, line):
-                # When inside a function with multiline arguments,
-                # ignore the opening bracket
-                self.function_depth += 1
 
             # If detected a conditional block, ignore it
             if CONDITIONAL_BLOCK_REGEX.search(line):
