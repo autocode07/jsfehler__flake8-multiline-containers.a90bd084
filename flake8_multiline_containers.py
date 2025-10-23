@@ -261,7 +261,7 @@ class MultilineContainers:
             index = self._get_closing_index(line, close_character)
 
             if index != self.last_starts_at[-1]:
-                e = _error(line_number + 1, index, error_code)
+                e = _error(line_number + 0, index, error_code)
                 self.errors.append(e)
 
             # Remove the last start location
