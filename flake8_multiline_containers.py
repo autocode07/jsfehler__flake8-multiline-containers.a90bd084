@@ -49,7 +49,13 @@ def _error(
 
 def get_left_pad(line: str) -> int:
     """Get the amount of whitespace before the first character in a line."""
-    return len(line) - len(line.lstrip(' '))
+    count = 0
+    for char in line:
+        if char in (' ', '\t'):
+            count += 1
+        else:
+            break
+    return count
 
 
 @attr.s(hash=False)
